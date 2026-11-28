@@ -2,6 +2,15 @@ SquizzFrames - Changelog
 ========================
 
 
+V2.9
+-----
+
+Fixed:
+- My Mana Row: the health bar no longer shows through and around the mana
+  bar on your own party/raid frame and the player frame. It has a solid
+  backing and sits right on the power bar, outlined like it.
+
+
 V2.8 (2026-11-29)
 -----
 
