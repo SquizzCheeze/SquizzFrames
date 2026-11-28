@@ -10,6 +10,10 @@ New:
   bar while it shows something else, such as rage or energy in a druid
   form, so your mana stays in view. Mana Row Always keeps it in caster
   form too. Off by default.
+- Party and Raid: Show My Mana Row (Sizing, under Power Bar Height). The
+  same thin mana bar, just above the power bar on your own party/raid
+  frame and on the player unit frame. Other players' frames are unchanged.
+  Off by default.
 
 
 V2.7 (2026-11-28)

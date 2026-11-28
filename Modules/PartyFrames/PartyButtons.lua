@@ -141,7 +141,74 @@ local function UpdateHealth(button)
     -- did nothing because this reasserted the hardcoded format right after.
 end
 
-local function UpdatePower(button)
+-- My Mana Row (appearance.powerBar.showMana): a thin bar of YOUR mana on
+-- your own button, just above the power bar, while that bar shows something
+-- else (druid forms) -- or always, with manaAlways. Only ever your own: the
+-- game reads your mana by type in any form, while another player's is not
+-- something it reliably sends.
+local MANA = Enum and Enum.PowerType and Enum.PowerType.Mana or 0
+local manaButton   -- the button last showing it, for the player-only events
+
+local function IsSelf(unit)
+    if unit == "player" then return true end
+    local ok, same = pcall(UnitIsUnit, unit, "player")
+    return ok and F.IsValueNonSecret(same) and same == true
+end
+
+local function UpdateMana(button)
+    local bar = button._sfMana
+    local prof = GetProfile()
+    local pb = prof and prof.appearance and prof.appearance.powerBar
+    local power = button.powerBar
+    local want = pb and pb.showMana and power and power:IsShown() and button.unit
+        and not button._sfFakeName and IsSelf(button.unit)
+    if want and not bar then
+        -- A child of a secure button: made out of combat only. Usually that is
+        -- at login, long before the first shapeshift.
+        if InCombatLockdown() then return end
+        bar = CreateFrame("StatusBar", nil, button)
+        bar:SetFrameLevel(power:GetFrameLevel())
+        local bg = bar:CreateTexture(nil, "BACKGROUND")
+        bg:SetAllPoints(bar)
+        bg:SetColorTexture(0, 0, 0, 0.6)
+        button._sfMana = bar
+    end
+    if not bar then return end
+    if want then
+        local max = UnitPowerMax("player", MANA)
+        if F.IsValueNonSecret(max) and type(max) == "number" then
+            want = max > 0 and (pb.manaAlways or UnitPowerType("player") ~= MANA)
+        end
+    end
+    if not want then
+        bar:Hide()
+        return
+    end
+    manaButton = button
+    bar:ClearAllPoints()
+    bar:SetPoint("BOTTOMLEFT", power, "TOPLEFT", 0, 1)
+    bar:SetPoint("BOTTOMRIGHT", power, "TOPRIGHT", 0, 1)
+    bar:SetHeight(math.max(1, power:GetHeight()))
+    bar:SetStatusBarTexture(GetBarTexture())
+    local pc = PowerBarColor and PowerBarColor["MANA"]
+    bar:SetStatusBarColor(pc and pc.r or 0, pc and pc.g or 0, pc and pc.b or 1, 0.8)
+    bar:SetMinMaxValues(0, UnitPowerMax("player", MANA) or 1)
+    bar:SetValue(UnitPower("player", MANA) or 0)
+    bar:Show()
+end
+
+-- In a raid your button is raidN, so the "player" events never reach it
+-- through the group dispatch: follow them here.
+local manaEvents = CreateFrame("Frame")
+manaEvents:RegisterUnitEvent("UNIT_POWER_UPDATE", "player")
+manaEvents:RegisterUnitEvent("UNIT_MAXPOWER", "player")
+manaEvents:RegisterUnitEvent("UNIT_DISPLAYPOWER", "player")
+manaEvents:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
+manaEvents:SetScript("OnEvent", function()
+    if manaButton and manaButton.unit and IsSelf(manaButton.unit) then UpdateMana(manaButton) end
+end)
+
+local function UpdatePowerBar(button)
     if not button or not button.unit then return end
     local unit = button.unit
 
@@ -206,6 +273,13 @@ local function UpdatePower(button)
         local colors = F.GetPowerColor(unit)
         button.powerBar:SetStatusBarColor(colors.r, colors.g, colors.b, 0.8)
     end
+end
+
+-- The mana row follows the power bar, whichever way UpdatePowerBar returned
+-- (a button that stopped being yours hides its row here too).
+local function UpdatePower(button)
+    UpdatePowerBar(button)
+    if button and button.unit and (button._sfMana or IsSelf(button.unit)) then UpdateMana(button) end
 end
 
 -- Name text is fully Indicators-owned (CheckNameText in BuiltIn_Update.lua,

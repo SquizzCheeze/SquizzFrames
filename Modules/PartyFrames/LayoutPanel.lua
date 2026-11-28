@@ -489,6 +489,26 @@ local function SetOutOfRange(val)
     end
 end
 
+-- My Mana Row on your own button (appearance.powerBar.showMana / manaAlways,
+-- shared by party and raid). One table for the same upvalue reason as below.
+local MyMana = {}
+function MyMana.Get(key)
+    return function()
+        local p = GetProfile()
+        return p and p.appearance and p.appearance.powerBar and p.appearance.powerBar[key] or false
+    end
+end
+function MyMana.Set(key)
+    return function(val)
+        local p = GetProfile()
+        if p and p.appearance then
+            p.appearance.powerBar = p.appearance.powerBar or {}
+            p.appearance.powerBar[key] = val and true or false
+            SquizzFrames:Fire("LayoutChanged")
+        end
+    end
+end
+
 -- Dead players never fade for range (user request 2026-10-04). One table,
 -- not two locals: this file builds against the same upvalue ceilings that
 -- pushed it out of OptionsFrame (see CLAUDE.md).
@@ -987,6 +1007,16 @@ local function BuildLayoutFields(frame)
     local slider3 = W.CreateStyledSlider(fieldsHost, 200, 2, 20, 1, L["Power Bar Height"] or "Power Bar Height", GetPowerHeight, SetPowerHeight)
     slider3:SetPoint("TOPLEFT", 15, yOffset - 20)
     yOffset = yOffset - 65
+
+    local cbMana = W.CreateStyledCheckbox(fieldsHost, L["Show My Mana Row"] or "Show My Mana Row",
+        MyMana.Get("showMana"), MyMana.Set("showMana"))
+    cbMana:SetPoint("TOPLEFT", 15, yOffset)
+    yOffset = yOffset - 26
+
+    local cbManaAlways = W.CreateStyledCheckbox(fieldsHost, L["Mana Row Always"] or "Mana Row Always",
+        MyMana.Get("manaAlways"), MyMana.Set("manaAlways"))
+    cbManaAlways:SetPoint("TOPLEFT", 15, yOffset)
+    yOffset = yOffset - 34
 
     -- Section: Layout Options
     W.CreateTitledPane(fieldsHost, L["Layout Options"] or "Layout Options", yOffset)

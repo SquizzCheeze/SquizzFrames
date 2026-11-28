@@ -554,7 +554,59 @@ local function UpdateHealth(frame)
     end
 end
 
+-- My Mana Row on the PLAYER frame: the same switch as the party/raid one
+-- (appearance.powerBar.showMana / manaAlways, see PartyButtons.lua), a thin
+-- bar of your mana just above the power bar while that bar shows something
+-- else (druid forms), or always with manaAlways.
+local MANA = Enum and Enum.PowerType and Enum.PowerType.Mana or 0
+
+local function UpdateMana(frame)
+    local bar = frame._sfMana
+    local prof = GetProfile()
+    local pb = prof and prof.appearance and prof.appearance.powerBar
+    local power = frame.powerBar
+    local want = frame.unit == "player" and pb and pb.showMana and power and power:IsShown()
+    if want and not bar then
+        -- A child of a secure frame: made out of combat only.
+        if InCombatLockdown() then return end
+        bar = CreateFrame("StatusBar", nil, frame)
+        bar:SetFrameLevel(power:GetFrameLevel())
+        local bg = bar:CreateTexture(nil, "BACKGROUND")
+        bg:SetAllPoints(bar)
+        bg:SetColorTexture(0, 0, 0, 0.6)
+        frame._sfMana = bar
+    end
+    if not bar then return end
+    if want then
+        local max = UnitPowerMax("player", MANA)
+        if F.IsValueNonSecret(max) and type(max) == "number" then
+            want = max > 0 and (pb.manaAlways or UnitPowerType("player") ~= MANA)
+        end
+    end
+    if not want then
+        bar:Hide()
+        return
+    end
+    bar:ClearAllPoints()
+    bar:SetPoint("BOTTOMLEFT", power, "TOPLEFT", 0, 1)
+    bar:SetPoint("BOTTOMRIGHT", power, "TOPRIGHT", 0, 1)
+    bar:SetHeight(math.max(1, power:GetHeight()))
+    bar:SetStatusBarTexture(power:GetStatusBarTexture() and power:GetStatusBarTexture():GetTexture()
+        or "Interface\\TargetingFrame\\UI-StatusBar")
+    local pc = PowerBarColor and PowerBarColor["MANA"]
+    bar:SetStatusBarColor(pc and pc.r or 0, pc and pc.g or 0, pc and pc.b or 1, 0.8)
+    bar:SetMinMaxValues(0, UnitPowerMax("player", MANA) or 1)
+    bar:SetValue(UnitPower("player", MANA) or 0)
+    bar:Show()
+end
+
+local UpdatePowerBar
 local function UpdatePower(frame)
+    UpdatePowerBar(frame)
+    if frame.unit == "player" or frame._sfMana then UpdateMana(frame) end
+end
+
+function UpdatePowerBar(frame)
     local unit = frame.unit
     if not unit or not UnitExists(unit) then return end
     local bar = frame.powerBar
