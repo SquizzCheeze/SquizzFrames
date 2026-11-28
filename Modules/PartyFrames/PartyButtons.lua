@@ -168,9 +168,23 @@ local function UpdateMana(button)
         if InCombatLockdown() then return end
         bar = CreateFrame("StatusBar", nil, button)
         bar:SetFrameLevel(power:GetFrameLevel())
-        local bg = bar:CreateTexture(nil, "BACKGROUND")
+        -- Dressed like the power bar (UnitButton.lua): an OPAQUE backing so
+        -- the health bar running underneath cannot show through, and a 1px
+        -- black outline.
+        local bg = bar:CreateTexture(nil, "BACKGROUND", nil, -1)
         bg:SetAllPoints(bar)
-        bg:SetColorTexture(0, 0, 0, 0.6)
+        bg:SetColorTexture(0, 0, 0, 1)
+        local function Edge(a, b, across)
+            local t = bar:CreateTexture(nil, "OVERLAY")
+            t:SetColorTexture(0, 0, 0, 1)
+            t:SetPoint(a, bar, a, 0, 0)
+            t:SetPoint(b, bar, b, 0, 0)
+            if across then t:SetHeight(1) else t:SetWidth(1) end
+        end
+        Edge("TOPLEFT", "TOPRIGHT", true)
+        Edge("BOTTOMLEFT", "BOTTOMRIGHT", true)
+        Edge("TOPLEFT", "BOTTOMLEFT", false)
+        Edge("TOPRIGHT", "BOTTOMRIGHT", false)
         button._sfMana = bar
     end
     if not bar then return end
@@ -186,8 +200,10 @@ local function UpdateMana(button)
     end
     manaButton = button
     bar:ClearAllPoints()
-    bar:SetPoint("BOTTOMLEFT", power, "TOPLEFT", 0, 1)
-    bar:SetPoint("BOTTOMRIGHT", power, "TOPRIGHT", 0, 1)
+    -- Flush on the power bar, its bottom outline on the power bar's top one,
+    -- so no strip of health shows between them.
+    bar:SetPoint("BOTTOMLEFT", power, "TOPLEFT", 0, -1)
+    bar:SetPoint("BOTTOMRIGHT", power, "TOPRIGHT", 0, -1)
     bar:SetHeight(math.max(1, power:GetHeight()))
     bar:SetStatusBarTexture(GetBarTexture())
     local pc = PowerBarColor and PowerBarColor["MANA"]

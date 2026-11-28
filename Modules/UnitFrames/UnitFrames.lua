@@ -571,9 +571,11 @@ local function UpdateMana(frame)
         if InCombatLockdown() then return end
         bar = CreateFrame("StatusBar", nil, frame)
         bar:SetFrameLevel(power:GetFrameLevel())
-        local bg = bar:CreateTexture(nil, "BACKGROUND")
+        -- Opaque, like the power bar's own backing, so the health bar it
+        -- covers cannot show through.
+        local bg = bar:CreateTexture(nil, "BACKGROUND", nil, -1)
         bg:SetAllPoints(bar)
-        bg:SetColorTexture(0, 0, 0, 0.6)
+        bg:SetColorTexture(0, 0, 0, 1)
         frame._sfMana = bar
     end
     if not bar then return end
@@ -588,8 +590,8 @@ local function UpdateMana(frame)
         return
     end
     bar:ClearAllPoints()
-    bar:SetPoint("BOTTOMLEFT", power, "TOPLEFT", 0, 1)
-    bar:SetPoint("BOTTOMRIGHT", power, "TOPRIGHT", 0, 1)
+    bar:SetPoint("BOTTOMLEFT", power, "TOPLEFT", 0, 0)
+    bar:SetPoint("BOTTOMRIGHT", power, "TOPRIGHT", 0, 0)
     bar:SetHeight(math.max(1, power:GetHeight()))
     bar:SetStatusBarTexture(power:GetStatusBarTexture() and power:GetStatusBarTexture():GetTexture()
         or "Interface\\TargetingFrame\\UI-StatusBar")
