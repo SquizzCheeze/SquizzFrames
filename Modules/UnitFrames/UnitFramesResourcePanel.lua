@@ -421,6 +421,23 @@ do
                 cp:SetPoint("TOPLEFT", 15, y - 6)
                 y = y - 36
             end
+
+            local cbMana = W.CreateStyledCheckbox(host, L["Show Mana Row"] or "Show Mana Row",
+                R.bool("showMana", false), R.setBoolRebuild("showMana"))
+            cbMana:SetPoint("TOPLEFT", 15, y)
+            y = y - 26
+
+            if R.Read("showMana", false) then
+                local cbAlways = W.CreateStyledCheckbox(host, L["Mana Row Always"] or "Mana Row Always",
+                    R.bool("manaAlways", false), R.setBoolRebuild("manaAlways"))
+                cbAlways:SetPoint("TOPLEFT", 15, y)
+                y = y - 26
+
+                local sMana = W.CreateStyledSlider(host, 200, 2, 20, 1, L["Mana Row Height"] or "Mana Row Height",
+                    R.get("manaHeight", 4), R.set("manaHeight"))
+                sMana:SetPoint("TOPLEFT", 15, y - 20)
+                y = y - 70
+            end
         elseif detached then
             -- A hidden bar that carries nothing else has nothing to place.
             return y

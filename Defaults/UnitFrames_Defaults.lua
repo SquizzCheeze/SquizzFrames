@@ -594,6 +594,12 @@ profile.unitFrames = {
         powerHeight = 16,
         powerColorMode = "auto",     -- "auto" (power type) | "class" | "custom"
         powerColor = {0.2, 0.4, 0.8, 1},
+        -- A thin mana row under the power bar while the power bar shows
+        -- something else (druid forms, retail's shadow priest...), or always
+        -- with manaAlways. Classes with no mana never get one.
+        showMana = false,
+        manaHeight = 4,
+        manaAlways = false,
 
         -- Point row for the secondary resource.
         showPoints = true,

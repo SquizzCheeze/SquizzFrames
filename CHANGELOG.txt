@@ -2,6 +2,16 @@ SquizzFrames - Changelog
 ========================
 
 
+V2.8
+-----
+
+New:
+- Resource Bar: Show Mana Row (Power tab). A thin mana bar under the power
+  bar while it shows something else, such as rage or energy in a druid
+  form, so your mana stays in view. Mana Row Always keeps it in caster
+  form too. Off by default.
+
+
 V2.7 (2026-11-28)
 -----
 

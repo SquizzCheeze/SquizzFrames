@@ -164,6 +164,8 @@ local TIPS = {
         .. "(combo points, holy power, runes...).",
     ["Move Points Separately"] = "Places the class resource points as their own frame instead of with the power bar.",
     ["Points Above Bar"] = "Puts the class resource points above the power bar instead of below it.",
+    ["Show Mana Row"] = "A thin mana bar under the power bar while the power bar shows something else, such as rage or energy in a druid form. Characters without mana never show it.",
+    ["Mana Row Always"] = "Shows the mana row even when the power bar is already showing mana.",
     ["Rainbow Speed"] = "How fast the rainbow colours cycle.",
 
     -- Indicators ----------------------------------------------------------------------

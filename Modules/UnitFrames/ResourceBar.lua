@@ -348,6 +348,23 @@ local function GetConfig()
 end
 ResourceBar.GetConfig = GetConfig
 
+-- The mana row's height, 0 when it is off or not wanted right now. It wants
+-- the power bar shown, a character that has mana at all, and (unless
+-- manaAlways) a power bar showing something other than mana. Plus 1 for the
+-- gap above it. A max that reads secret keeps the last answer instead of
+-- guessing; the layout reruns on every form change anyway.
+local MANA = Enum and Enum.PowerType and Enum.PowerType.Mana or 0
+local manaWanted = false
+local function ManaRowHeight(cfg)
+    if not (cfg and cfg.showMana and cfg.showPower ~= false) then return 0 end
+    local max = UnitPowerMax("player", MANA)
+    if F and F.IsValueNonSecret and F.IsValueNonSecret(max) and type(max) == "number" then
+        manaWanted = max > 0 and (cfg.manaAlways or UnitPowerType("player") ~= MANA)
+    end
+    if not manaWanted then return 0 end
+    return (cfg.manaHeight or 4) + 1
+end
+
 -- The detached point row's own placement. `create` materialises the table
 -- (the movers need somewhere to write); reads never do.
 local function PointsLayout(cfg, create)
@@ -414,6 +431,17 @@ function ResourceBar.Create()
     bg:SetAllPoints(power)
     bg:SetColorTexture(0, 0, 0, 0.6)
     bar.powerBg = bg
+
+    -- The mana row (showMana): always the player's MANA, whatever the power
+    -- bar is showing, placed directly under the power row.
+    local mana = CreateFrame("StatusBar", nil, bar)
+    mana:SetMinMaxValues(0, 1)
+    mana:SetValue(0)
+    mana:Hide()
+    local manaBg = mana:CreateTexture(nil, "BACKGROUND")
+    manaBg:SetAllPoints(mana)
+    manaBg:SetColorTexture(0, 0, 0, 0.6)
+    bar.mana = mana
 
     -- Text host above the bar, for the same reason Preview.lua has one: a
     -- FontString owned by the bar frame would render UNDER the StatusBar
@@ -994,6 +1022,10 @@ function ResourceBar.ApplySettings(cfg, barTexture)
 
     local powerH = cfg.showPower == false and 0 or (cfg.powerHeight or 16)
     local pointH = cfg.showPoints == false and 0 or (cfg.pointHeight or 8)
+    -- The power row plus the mana row under it, as one block: every rect
+    -- below that held the power row holds both.
+    local manaH = powerH > 0 and ManaRowHeight(cfg) or 0
+    local blockH = powerH + manaH
 
     local _, _, max = ResourceBar.ResolveSecondary()
     bar._sfPointCount = (pointH > 0 and max) or 0
@@ -1014,13 +1046,13 @@ function ResourceBar.ApplySettings(cfg, barTexture)
         pointsW = w
         pointMode = packPoints and "pack" or "spread"
         local gap = (powerH > 0 and pointH > 0) and (cfg.gap or 2) or 0
-        bar:SetSize(w, math.max(1, powerH + pointH + gap))
+        bar:SetSize(w, math.max(1, blockH + pointH + gap))
         PlaceFrame(bar, cfg, barMode, nil, scale, DEFAULT_BAR_Y)
 
         if powerH > 0 then
             -- pointsAbove decides which of the two rows owns the top edge.
             if cfg.pointsAbove and pointH > 0 then
-                power:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", 0, 0)
+                power:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", 0, manaH)
             else
                 power:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0)
             end
@@ -1045,7 +1077,7 @@ function ResourceBar.ApplySettings(cfg, barTexture)
         -- TWO BARS, each placed on its own.
         pointsW = ResolvePointsWidth(layout, w)
         pointMode = packPoints and "packFree" or "spread"
-        bar:SetSize(w, math.max(1, powerH))
+        bar:SetSize(w, math.max(1, blockH))
         pointsFrame:SetSize(pointsW, math.max(1, pointH))
 
         PlaceFrame(bar, cfg, barMode == "points" and "partner" or barMode,
@@ -1071,6 +1103,18 @@ function ResourceBar.ApplySettings(cfg, barTexture)
         power:Show()
     else
         power:Hide()
+    end
+
+    -- Mana row, 1px under the power row.
+    local mana = bar.mana
+    mana:ClearAllPoints()
+    if manaH > 0 then
+        mana:SetPoint("TOPLEFT", power, "BOTTOMLEFT", 0, -1)
+        mana:SetSize(w, manaH - 1)
+        mana:SetStatusBarTexture(barTexture)
+        mana:Show()
+    else
+        mana:Hide()
     end
 
     -- Power text
@@ -1146,6 +1190,8 @@ function ResourceBar.SeedDetach(cfg)
     local powerH = cfg.showPower == false and 0 or (cfg.powerHeight or 16)
     local pointH = cfg.showPoints == false and 0 or (cfg.pointHeight or 8)
     local gap = (powerH > 0 and pointH > 0) and (cfg.gap or 2) or 0
+    -- The mana row travels with the power row.
+    if powerH > 0 then powerH = powerH + ManaRowHeight(cfg) end
 
     -- Fit to Points means the same thing on both sides of the switch, so it
     -- survives; any other width starts as the bar's, which is what it was.
@@ -1226,6 +1272,15 @@ function ResourceBar.Update()
         bar.power:SetStatusBarColor(
             ResolveColor(cfg.powerColorMode or "auto", cfg.powerColor,
                          autoR, autoG, autoB))
+    end
+
+    -- Mana row: the player's mana by type, which the game reports in any
+    -- form. Raw values, same as above.
+    if bar.mana:IsShown() then
+        bar.mana:SetMinMaxValues(0, UnitPowerMax("player", MANA) or 1)
+        bar.mana:SetValue(UnitPower("player", MANA) or 0)
+        local pc = PowerBarColor and PowerBarColor["MANA"]
+        bar.mana:SetStatusBarColor(pc and pc.r or 0, pc and pc.g or 0, pc and pc.b or 1)
     end
 
     -- Power text, rendered through UnitFrames' own FormatToken so the secret
