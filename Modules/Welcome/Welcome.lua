@@ -33,6 +33,9 @@ SquizzFrames.Welcome = Welcome
 -- ADD A NEW ENTRY AS PART OF RELEASING -- see CLAUDE.md's Releasing section.
 -- A version with no entry still shows the update frame, just without bullets.
 local RELEASE_NOTES = {
+    ["2.8"] = {
+        "Mana in any form: an optional thin mana bar on the Resource Bar, your own party/raid frame and the player frame, shown while your power bar is on rage or energy (druid forms). Off by default.",
+    },
     ["2.7"] = {
         "Unit frames: text moved over the portrait (the Level text, for example) now shows on top of it instead of behind it.",
     },
