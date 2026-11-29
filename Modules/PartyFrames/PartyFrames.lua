@@ -1794,6 +1794,10 @@ function PartyFrames.ApplyOpacity()
     end
     partyFrame:SetAlpha((layout and layout.opacity) or 1)
     SyncAllStatusTextAlpha()
+    -- Translucent frames end the health bar above the power bar (PartyButtons).
+    if PartyFrames.buttons and PartyFrames.buttons.FitAllHealthBars then
+        PartyFrames.buttons.FitAllHealthBars()
+    end
 end
 
 function ApplyLayout()

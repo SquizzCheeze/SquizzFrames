@@ -102,6 +102,9 @@ local DISPEL_GRADIENT_HEIGHT_DEFAULT = 100
 -- live rather than the profile's powerHeight so it stays correct when the bar
 -- is hidden (inset 0 = use the whole bar).
 local function HealthBottomInset(health)
+    -- Translucent party frames end the health bar above the power bar
+    -- already (FitHealthBar, PartyButtons.lua): nothing left to inset.
+    if health and health._sfLiftedTo then return 0 end
     local parent = health and health.GetParent and health:GetParent()
     local power = parent and parent.powerBar
     if power and power.IsShown and power:IsShown() then

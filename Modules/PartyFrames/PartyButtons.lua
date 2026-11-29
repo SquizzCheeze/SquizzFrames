@@ -221,7 +221,12 @@ manaEvents:RegisterUnitEvent("UNIT_MAXPOWER", "player")
 manaEvents:RegisterUnitEvent("UNIT_DISPLAYPOWER", "player")
 manaEvents:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
 manaEvents:SetScript("OnEvent", function()
-    if manaButton and manaButton.unit and IsSelf(manaButton.unit) then UpdateMana(manaButton) end
+    if manaButton and manaButton.unit and IsSelf(manaButton.unit) then
+        UpdateMana(manaButton)
+        -- The row may have just appeared or gone (shapeshift): refit health.
+        local fit = PartyFrames.buttons and PartyFrames.buttons.FitHealthBar
+        if fit then fit(manaButton) end
+    end
 end)
 
 local function UpdatePowerBar(button)
@@ -291,11 +296,46 @@ local function UpdatePowerBar(button)
     end
 end
 
+-- The health bar spans the whole button (UnitButton.xml) with the power bar
+-- and the mana row drawn over its bottom. Opaque, that is invisible; with
+-- Frame Opacity below 100% every layer is see-through, so the health fill
+-- shows through both (user report 2026-11-30). While the frames are
+-- translucent the health bar ends at the top of whichever of the two is
+-- uppermost instead. At full opacity it keeps its full-height shape, so
+-- nothing anchored to it moves for anyone who never touched the slider.
+-- Plain StatusBars on our side, so this is legal in combat too.
+local function FitHealthBar(button)
+    local health = button and button.healthBar
+    if not health then return end
+    local pf = GetPartyFrame()
+    local a = pf and pf:GetAlpha() or 1
+    local top
+    if a > 0 and a < 1 then
+        local mana, power = button._sfMana, button.powerBar
+        if mana and mana:IsShown() then top = mana
+        elseif power and power:IsShown() then top = power end
+    end
+    if health._sfLiftedTo == top then return end
+    health._sfLiftedTo = top
+    health:ClearAllPoints()
+    health:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)
+    if top then
+        health:SetPoint("BOTTOMLEFT", top, "TOPLEFT", 0, 0)
+    else
+        health:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT", 0, 0)
+    end
+end
+
+local function FitAllHealthBars()
+    ForEachHeaderButton(FitHealthBar)
+end
+
 -- The mana row follows the power bar, whichever way UpdatePowerBar returned
 -- (a button that stopped being yours hides its row here too).
 local function UpdatePower(button)
     UpdatePowerBar(button)
     if button and button.unit and (button._sfMana or IsSelf(button.unit)) then UpdateMana(button) end
+    FitHealthBar(button)
 end
 
 -- Name text is fully Indicators-owned (CheckNameText in BuiltIn_Update.lua,
@@ -687,4 +727,6 @@ PartyFrames.buttons = {
     UpdateAllButtons = UpdateAllButtons,
     SyncStatusTextAlpha = SyncStatusTextAlpha,
     SyncAllStatusTextAlpha = SyncAllStatusTextAlpha,
+    FitAllHealthBars = FitAllHealthBars,
+    FitHealthBar = FitHealthBar,
 }
