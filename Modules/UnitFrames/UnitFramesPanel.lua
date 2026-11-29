@@ -1664,6 +1664,12 @@ end
 -- deleting the activeUnit check, not writing new code. The restriction lives
 -- here on purpose rather than in the engine.
 local function SecIcons(host, y, cfg, t)
+    -- The raid target marker is on every frame (target first of all).
+    y = BuildIconGroup(host, y, "raidTargetIcon",
+        L["Target Marker"] or "Target Marker",
+        L["TargetMarkerNote"]
+            or "The raid target marker (skull, cross, star...) on this unit.")
+
     if activeUnit ~= "player" then
         local fs = host:CreateFontString(nil, "OVERLAY")
         fs:SetFontObject("GameFontDisableSmall")

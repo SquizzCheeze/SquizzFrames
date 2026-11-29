@@ -5,6 +5,13 @@ SquizzFrames - Changelog
 V2.9
 -----
 
+New:
+- Unit Frames: Target Marker (Icons section, every frame). Shows the raid
+  target marker (skull, cross, star...) on the unit. On by default for the
+  target frame, with anchor, offset, size and tint like the other icons.
+- Party and Raid: a Frame Opacity slider under Layout Options, per tab. It
+  is the same setting as the Party/Raid sliders on the General page.
+
 Fixed:
 - My Mana Row: the health bar no longer shows through and around the mana
   bar on your own party/raid frame and the player frame. It has a solid

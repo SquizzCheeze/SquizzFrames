@@ -1948,6 +1948,7 @@ function UnitFrames:OnEnable()
         self:RegisterEvent("PLAYER_REGEN_ENABLED", RefreshAll)
         self:RegisterEvent("GROUP_ROSTER_UPDATE", RefreshAll)
         self:RegisterEvent("PARTY_LEADER_CHANGED", RefreshAll)
+        self:RegisterEvent("RAID_TARGET_UPDATE", RefreshAll)  -- raid target marker icon
 
         -- Token reassignment. RegisterUnitWatch handles the SHOW/HIDE of these
         -- frames on its own; what it does not do is refresh the contents when

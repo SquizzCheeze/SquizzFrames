@@ -38,7 +38,7 @@ SquizzFrames.UnitFrameIcons = Icons
 
 -- Settings key per icon is <element>Icon on the frame's config table, so
 -- "combat" reads t.combatIcon. Kept derivable rather than listed twice.
-Icons.ELEMENTS = {"combat", "leader"}
+Icons.ELEMENTS = {"combat", "leader", "raidTarget"}
 
 local function SettingsKey(element)
     return element .. "Icon"
@@ -58,6 +58,26 @@ local COMBAT_TEXCOORD = {0.5, 1.0, 0.0, 0.49}
 -- concept across both frame types.
 local LEADER_TEXTURE = "Interface\\GroupFrame\\UI-Group-LeaderIcon"
 local ASSISTANT_TEXTURE = "Interface\\GroupFrame\\UI-Group-AssistantIcon"
+
+-- Raid target markers: the same sheet and secret-safe lookup as the party
+-- frames' playerRaidIcon (BuiltIn_Update.lua's CheckPlayerRaidIcon, whose
+-- comment has the story). GetRaidTargetIndex can return a SECRET number, and
+-- SetRaidTargetIconTexture silently draws nothing for one, so a readable
+-- index picks the cell by texcoords and a secret one goes to the C-side
+-- SetSpriteSheetCell.
+local RAID_MARKER_TEXTURE = "Interface\\TargetingFrame\\UI-RaidTargetingIcons"
+local RAID_MARKER_TEXCOORDS = {
+    [1] = {0,    0.25, 0,    0.25},  -- Star
+    [2] = {0.25, 0.5,  0,    0.25},  -- Circle
+    [3] = {0.5,  0.75, 0,    0.25},  -- Diamond
+    [4] = {0.75, 1,    0,    0.25},  -- Triangle
+    [5] = {0,    0.25, 0.25, 0.5 },  -- Moon
+    [6] = {0.25, 0.5,  0.25, 0.5 },  -- Square
+    [7] = {0.5,  0.75, 0.25, 0.5 },  -- Cross
+    [8] = {0.75, 1,    0.25, 0.5 },  -- Skull
+}
+Icons.RAID_MARKER_TEXTURE = RAID_MARKER_TEXTURE
+Icons.RAID_MARKER_TEXCOORDS = RAID_MARKER_TEXCOORDS
 
 -----------------------------------------------------------------------
 -- Creation
@@ -82,6 +102,8 @@ function Icons.Create(parent, unit)
         if element == "combat" then
             tex:SetTexture(COMBAT_TEXTURE)
             tex:SetTexCoord(unpack(COMBAT_TEXCOORD))
+        elseif element == "raidTarget" then
+            tex:SetTexture(RAID_MARKER_TEXTURE)
         end
         holder.textures[element] = tex
     end
@@ -208,6 +230,30 @@ function Icons.Update(holder, unit, t)
                 -- identity gate reopens.
                 leader:SetTexture(LEADER_TEXTURE)
                 ApplyBool(leader, isLeader)
+            end
+        end
+    end
+
+    local mark = holder.textures and holder.textures.raidTarget
+    local markCfg = t and t.raidTargetIcon
+    if mark then
+        if not markCfg or not markCfg.enabled or not UnitExists(unit) then
+            mark:SetAlpha(0)
+        else
+            -- nil means no marker; a nil-check is safe on a secret.
+            local index = GetRaidTargetIndex(unit)
+            if index then
+                if issecretvalue and issecretvalue(index) then
+                    if mark.SetSpriteSheetCell then
+                        pcall(mark.SetSpriteSheetCell, mark, index, 4, 4, 64, 64)
+                    end
+                elseif RAID_MARKER_TEXCOORDS[index] then
+                    local tc = RAID_MARKER_TEXCOORDS[index]
+                    mark:SetTexCoord(tc[1], tc[2], tc[3], tc[4])
+                end
+                mark:SetAlpha((markCfg.color and markCfg.color[4]) or 1)
+            else
+                mark:SetAlpha(0)
             end
         end
     end

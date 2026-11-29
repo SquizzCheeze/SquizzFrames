@@ -1026,6 +1026,23 @@ local function BuildLayoutFields(frame)
     slider4:SetPoint("TOPLEFT", 15, yOffset - 20)
     yOffset = yOffset - 65
 
+    -- Frame Opacity for this tab's layout: the same `opacity` field the
+    -- General page's Frame Opacity sliders write (layout.main / layout.raid),
+    -- so the two controls always agree.
+    local sliderOp = W.CreateStyledSlider(fieldsHost, 200, 0, 100, 5, L["Frame Opacity"] or "Frame Opacity",
+        function()
+            local l = GetActiveLayoutTable()
+            return math.floor(((l and l.opacity) or 1) * 100 + 0.5)
+        end,
+        function(v)
+            local l = GetActiveLayoutTable()
+            if not l then return end
+            l.opacity = v / 100
+            SquizzFrames:Fire("FrameOpacityChanged")
+        end)
+    sliderOp:SetPoint("TOPLEFT", 15, yOffset - 20)
+    yOffset = yOffset - 65
+
     -- Raid-only: gap between subgroup blocks (distinct from Spacing, which is
     -- the gap between units WITHIN one subgroup).
     if isRaid then

@@ -295,6 +295,10 @@ local function DefaultFrame(opts)
                       size = 18, color = {1, 1, 1, 1}},
         leaderIcon = {enabled = false, anchor = "TOPLEFT", x = 0, y = 0,
                       size = 14, color = {1, 1, 1, 1}},
+        -- Raid target marker (skull, cross...). Offered on EVERY frame,
+        -- unlike the two above; on by default for the target frame only.
+        raidTargetIcon = {enabled = opts.raidMarker or false, anchor = "TOP", x = 0, y = 0,
+                          size = 20, color = {1, 1, 1, 1}},
 
         -- Absorb overlays on the health bar (Absorbs.lua).
         --
@@ -712,7 +716,8 @@ profile.unitFrames = {
                                     useNicknames = true},
         target       = DefaultFrame{anchorX =  260, anchorY = -180, castBar = true,
                                     buffs = "topleft", debuffs = "bottomleft",
-                                    healthFormat = "healthBoth"},
+                                    healthFormat = "healthBoth",
+                                    raidMarker = true},
         targettarget = DefaultFrame{anchorX =  430, anchorY = -140,
                                     width = 110, height = 26, powerHeight = 0,
                                     healthFormat = "healthPercent"},

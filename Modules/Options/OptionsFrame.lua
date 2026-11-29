@@ -24,7 +24,7 @@ local optionsFrame -- the shell window's frame, "SquizzFramesOptionsFrame"
 -- scrolls). Indicators manages its own layout and isn't part of this.
 local pageHeights = {
     ["general"] = 715, -- -30: Edit Mode's button moved to the title bar; +320 Frame Opacity; +125 Theme, +25 Follow Blizzard's Edit Mode (2.0); +25 Reduce Motion
-    ["layout"] = 1675, -- +280 Health Gradient group above Health Bar Colors, +60 My Mana Row
+    ["layout"] = 1740, -- +280 Health Gradient group above Health Bar Colors, +60 My Mana Row, +65 Frame Opacity
     ["petFrames"] = SquizzFrames.IS_FOREVER and 1445 or 1090, -- +490 for the Name Text section; +355 Pet Happiness (Forever only)
     ["unitFrames"] = 1450, -- one section at a time; Colors/Text are the tallest
     ["clickCasting"] = 460,

@@ -118,7 +118,7 @@ function Preview.Create(parent)
     iconHost:SetAllPoints(p)
     iconHost:SetFrameLevel(p:GetFrameLevel() + 7)
     p.icons = {}
-    for _, key in ipairs({"combatIcon", "leaderIcon"}) do
+    for _, key in ipairs({"combatIcon", "leaderIcon", "raidTargetIcon"}) do
         local tex = iconHost:CreateTexture(nil, "OVERLAY")
         tex:SetSize(16, 16)
         tex:Hide()
@@ -127,6 +127,9 @@ function Preview.Create(parent)
     p.icons.combatIcon:SetTexture("Interface\\CharacterFrame\\UI-StateIcon")
     p.icons.combatIcon:SetTexCoord(0.5, 1.0, 0.0, 0.49)
     p.icons.leaderIcon:SetTexture("Interface\\GroupFrame\\UI-Group-LeaderIcon")
+    -- A skull, so the marker can be placed before anything is marked.
+    p.icons.raidTargetIcon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
+    p.icons.raidTargetIcon:SetTexCoord(0.75, 1, 0.25, 0.5)
 
     -- Portrait
     -- BELOW the text host (+5), as on the real frame (portrait +3, text +6):
@@ -425,7 +428,7 @@ function Preview.Refresh(p, t, forUnit)
     DressOverlay(p.healAbsorb, t.healAbsorb, 0.55)
 
     -- State icons
-    for _, key in ipairs({"combatIcon", "leaderIcon"}) do
+    for _, key in ipairs({"combatIcon", "leaderIcon", "raidTargetIcon"}) do
         local icon = p.icons and p.icons[key]
         local cfg = t[key]
         if icon then
