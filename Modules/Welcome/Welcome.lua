@@ -33,6 +33,12 @@ SquizzFrames.Welcome = Welcome
 -- ADD A NEW ENTRY AS PART OF RELEASING -- see CLAUDE.md's Releasing section.
 -- A version with no entry still shows the update frame, just without bullets.
 local RELEASE_NOTES = {
+    ["2.9"] = {
+        "Unit frames: a Target Marker icon (skull, cross, star...) on every frame, on by default for your target. Icons section.",
+        "Party and Raid: a Frame Opacity slider right on the page, under Layout Options.",
+        "WoW Forever: click casting can cast a chosen spell rank per binding, or the highest as before.",
+        "My Mana Row no longer lets the health bar show through around it.",
+    },
     ["2.8"] = {
         "Mana in any form: an optional thin mana bar on the Resource Bar, your own party/raid frame and the player frame, shown while your power bar is on rage or energy (druid forms). Off by default.",
     },
