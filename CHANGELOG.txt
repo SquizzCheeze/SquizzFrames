@@ -11,6 +11,11 @@ New:
   target frame, with anchor, offset, size and tint like the other icons.
 - Party and Raid: a Frame Opacity slider under Layout Options, per tab. It
   is the same setting as the Party/Raid sliders on the General page.
+- Click Casting (WoW Forever): choose a spell rank per binding. Click a
+  spell binding's action and pick "Rank: ..." to choose any rank you know,
+  or Highest (the default, as before). The same spell can sit on several
+  buttons at different ranks. A rank you no longer know falls back to the
+  highest.
 
 Fixed:
 - My Mana Row: the health bar no longer shows through and around the mana

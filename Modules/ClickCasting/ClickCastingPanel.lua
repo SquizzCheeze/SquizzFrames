@@ -90,7 +90,12 @@ local function FormatAction(b)
         return a and tostring(a) or ""
     elseif t == "spell" then
         local id = tonumber(a)
-        return id and (F.GetSpellInfo(id) or ("Spell " .. id)) or (a or "")
+        local name = id and (F.GetSpellInfo(id) or ("Spell " .. id)) or (a or "")
+        -- Forever: a chosen rank shows after the name (nothing = highest).
+        if b.rank and SquizzFrames.IS_FOREVER then
+            name = name .. " (Rank " .. b.rank .. ")"
+        end
+        return name
     elseif t == "item" then
         local group = F.GetClickCastItemGroup(a)
         if group then return F.GetClickCastItemGroupName(group) .. " (any quality)" end
@@ -437,6 +442,7 @@ local function OnTypeClick(row)
             onClick = function()
                 b.type = value
                 b.action = nil
+                b.rank = nil
                 row.typeGrid:SetText(TypeLabel(value))
                 row.actionGrid:SetText(FormatAction(b))
                 row:SetChanged(true)
@@ -479,6 +485,31 @@ local function OnActionClick(row)
                 ShowSpellEditBox(row.actionGrid, b, idx, row)
             end,
         })
+        -- Forever: pick a rank of the bound spell. Lists the ranks you know;
+        -- Highest (the default) casts by name as before.
+        local curId = tonumber(b.action)
+        local curName = curId and F.GetSpellInfo(curId)
+        local ranks = F.GetKnownSpellRanks and F.GetKnownSpellRanks(curName)
+        if ranks and #ranks > 1 then
+            tinsert(items, {
+                text = "|cffffd100Rank: " .. (b.rank and ("Rank " .. b.rank) or "Highest") .. "...|r",
+                onClick = function()
+                    local rankItems = {}
+                    local function Pick(r)
+                        b.rank = r
+                        row.actionGrid:SetText(FormatAction(b))
+                        row:SetChanged(true)
+                        MarkChanged(idx)
+                    end
+                    tinsert(rankItems, {text = "Highest", onClick = function() Pick(nil) end})
+                    for _, r in ipairs(ranks) do
+                        local n = r.rank
+                        tinsert(rankItems, {text = r.text, onClick = function() Pick(n) end})
+                    end
+                    ShowScrollMenu(row.actionGrid, rankItems, 140, 18)
+                end,
+            })
+        end
         local spells = F.GetClickCastingSpellsList()
         for _, sp in ipairs(spells) do
             local name, id = sp.name, sp.id
@@ -486,6 +517,7 @@ local function OnActionClick(row)
                 text = name,
                 icon = F.GetSpellIcon(id),
                 onClick = function()
+                    if id ~= b.action then b.rank = nil end
                     b.action = id
                     row.actionGrid:SetText(name)
                     row:SetChanged(true)
@@ -596,9 +628,10 @@ end
 
 function ShowSpellEditBox(anchor, b, idx, row)
     ShowEditBoxOver(anchor, tostring(b.action or ""), function(text)
-        b.action = tonumber(text) or text
-        local id = tonumber(b.action)
-        row.actionGrid:SetText(id and (F.GetSpellInfo(id) or tostring(b.action)) or (b.action or ""))
+        local new = tonumber(text) or text
+        if new ~= b.action then b.rank = nil end
+        b.action = new
+        row.actionGrid:SetText(FormatAction(b))
         row:SetChanged(true)
         MarkChanged(idx)
     end)

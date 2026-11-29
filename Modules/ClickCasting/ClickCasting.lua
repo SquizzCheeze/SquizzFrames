@@ -556,6 +556,63 @@ local function SetByGatedAction(button, attrKey, action, modifierAgnostic)
     end
 end
 
+-----------------------------------------------------------------------
+-- Spell ranks (WoW Forever only; retail has none)
+-----------------------------------------------------------------------
+-- A spell binding casts by NAME, which gives the highest rank you know. A
+-- binding may instead carry `rank` (a number), cast as "Name(Rank N)" --
+-- the client's own rank syntax (its /castrandom code parses the same form).
+--
+-- Every rank is its own spellbook item on Forever (the spellbook's "show all
+-- ranks" option is only a display filter: IsSpellBookItemLowRank), so one
+-- pass over the player's book gives every rank you KNOW, keyed by name. The
+-- rank text comes from the book's own subName, so the macro uses the
+-- client's language rather than a hardcoded English "Rank". A rank you no
+-- longer know resolves to nil and the binding falls back to the highest.
+local rankCache
+local function ScanRanks()
+    rankCache = {}
+    if not (C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines) then return end
+    local bank = Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
+    for line = 1, C_SpellBook.GetNumSpellBookSkillLines() do
+        local info = C_SpellBook.GetSpellBookSkillLineInfo(line)
+        if info then
+            for slot = info.itemIndexOffset + 1, info.itemIndexOffset + info.numSpellBookItems do
+                local item = C_SpellBook.GetSpellBookItemInfo(slot, bank)
+                local sub = item and item.subName
+                local n = sub and tonumber(sub:match("(%d+)"))
+                if n and item.name and item.spellID and not item.isPassive then
+                    local list = rankCache[item.name] or {}
+                    rankCache[item.name] = list
+                    list[#list + 1] = {rank = n, id = item.spellID, text = sub}
+                end
+            end
+        end
+    end
+    for _, list in pairs(rankCache) do
+        table.sort(list, function(a, b) return a.rank < b.rank end)
+    end
+end
+
+-- Every rank of `spellName` you know, lowest first, or nil. Empty on retail.
+function F.GetKnownSpellRanks(spellName)
+    if not SquizzFrames.IS_FOREVER or not spellName then return nil end
+    if not rankCache then ScanRanks() end
+    return rankCache[spellName]
+end
+
+-- "Name(Rank N)" when that rank is known, otherwise the plain name.
+local function RankedSpellName(spellName, rank)
+    if not rank then return spellName end
+    local list = F.GetKnownSpellRanks(spellName)
+    if list then
+        for _, r in ipairs(list) do
+            if r.rank == rank then return spellName .. "(" .. r.text .. ")" end
+        end
+    end
+    return spellName
+end
+
 -- Write a single binding's attribute to a target frame (either a unit
 -- button for mouse buttons, or a per-key global child for keyboard/wheel).
 -- For keyboard/wheel (globalChild=true), the frame has no real unit token, so
@@ -563,7 +620,7 @@ end
 -- [@mouseover] conditions.
 -- For unit buttons (globalChild=false), write direct attributes -- the secure
 -- engine uses the button's unit automatically.
-local function WriteBinding(target, attrKey, bindType, action, globalChild)
+local function WriteBinding(target, attrKey, bindType, action, globalChild, rank)
     local function SetMacrotext(...)
         CCSet(target, attrKey, "macro")
         local macrotextKey = attrKey:gsub("type", "macrotext", 1)
@@ -573,6 +630,9 @@ local function WriteBinding(target, attrKey, bindType, action, globalChild)
     if bindType == "spell" then
         local spellId = tonumber(action)
         local spellName = spellId and F.GetSpellInfo(spellId) or action
+        if spellName and rank and SquizzFrames.IS_FOREVER then
+            spellName = RankedSpellName(spellName, rank)
+        end
         if spellName then
             local isRes = spellId and RESURRECTION_SPELLS[spellId]
             -- [nodead] on every non-res spell (user request 2026-09-28). The
@@ -732,7 +792,7 @@ local function ApplyClickCastings(button)
                         CCSet(button, "menu", attrKey)
                     end
                 else
-                    WriteBinding(button, attrKey, bindType, action)
+                    WriteBinding(button, attrKey, bindType, action, nil, b.rank)
                 end
             else
                 -- Keyboard / wheel binding (2026-08-06 rewrite -- see
@@ -776,7 +836,7 @@ local function ApplyClickCastings(button)
                     -- click the DEFAULT unit-menu path should answer to, and
                     -- this binding never travels that path.
                 else
-                    WriteBinding(button, plainAttrKey, bindType, action, false)
+                    WriteBinding(button, plainAttrKey, bindType, action, false, b.rank)
                 end
             end
         end
@@ -1507,6 +1567,19 @@ function ClickCasting:OnInitialize()
 end
 
 function ClickCasting:OnEnable()
+    -- Forever: a rank learned or lost changes what a ranked binding casts
+    -- (or makes it fall back to the highest), so rescan and re-apply. Only
+    -- when some binding carries a rank -- SPELLS_CHANGED fires often.
+    if SquizzFrames.IS_FOREVER then
+        self:RegisterEvent("SPELLS_CHANGED", function()
+            rankCache = nil
+            local prof = GetProfile()
+            for _, b in ipairs(prof and prof.clickCasting or {}) do
+                if b.rank then self:ApplyToAll() return end
+            end
+        end)
+    end
+
     -- If PartyFrames already fired before we loaded, apply now.
     if headerFrames[1] then
         self:ApplyToAll()
