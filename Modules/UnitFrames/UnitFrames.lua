@@ -2030,6 +2030,8 @@ function UnitFrames:OnEnable()
         -- is swapped (shapeshift, transformation) under an unchanged token.
         RegisterOwn("UNIT_PORTRAIT_UPDATE", onUnitEvent)
         RegisterOwn("UNIT_MODEL_CHANGED", onUnitEvent)
+        -- Elite / rare icon and portrait dragon.
+        RegisterOwn("UNIT_CLASSIFICATION_CHANGED", onUnitEvent)
         -- No unit argument: it means "portrait art that was not resolvable
         -- before now is". Without it, a portrait that failed the availability
         -- gate (unit not yet streamed) keeps its question-mark fallback until

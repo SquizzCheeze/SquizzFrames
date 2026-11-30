@@ -75,8 +75,87 @@ function Portrait.Create(parent, unit)
     border:SetColorTexture(0, 0, 0, 0)
     holder.border = border
 
+    -- Elite / rare dragon (Portrait.UpdateElite). Its own frame so it draws
+    -- over the 3D model too (a child frame of the holder, so a texture on the
+    -- holder itself would sit underneath it), and below the text host (+3).
+    local elite = CreateFrame("Frame", nil, holder)
+    elite:SetAllPoints(holder)
+    elite:SetFrameLevel(holder:GetFrameLevel() + 2)
+    local eliteTex = elite:CreateTexture(nil, "OVERLAY")
+    eliteTex:Hide()
+    holder.eliteTex = eliteTex
+
     holder._sfUnit = unit
     return holder
+end
+
+-----------------------------------------------------------------------
+-- Elite / rare dragon round the portrait
+-----------------------------------------------------------------------
+
+-- Blizzard's own target-frame art (TargetFrame.lua / TargetFrameUtils.lua,
+-- identical on retail and Forever): gold for elite, silver for rare, the
+-- winged gold for a boss. dx/dy place the art's TOP-RIGHT corner relative to
+-- the portrait's, in Blizzard's units: there the portrait is 58px with its
+-- top-right at (-26, -19) in the frame, the elite/rare art's at (-11, -8)
+-- and the boss art's at (8, -8). Everything scales by our size / 58.
+local ELITE_ART = {
+    boss  = {atlas = "UI-HUD-UnitFrame-Target-PortraitOn-Boss-Gold-Winged", dx = 34, dy = 11},
+    elite = {atlas = "UI-HUD-UnitFrame-Target-PortraitOn-Boss-Gold",        dx = 15, dy = 11},
+    rare  = {atlas = "ui-hud-unitframe-target-portraiton-boss-rare-silver", dx = 15, dy = 11},
+}
+Portrait.ELITE_ART = ELITE_ART
+
+-- Which art a unit wears, or nil. The classification can be secret where the
+-- unit's identity is restricted; then there is simply no dragon.
+function Portrait.EliteKind(unit)
+    if not unit or not UnitExists(unit) then return nil end
+    if UnitIsBossMob then
+        local ok, boss = pcall(UnitIsBossMob, unit)
+        if ok and F.IsValueNonSecret(boss) and boss then return "boss" end
+    end
+    local ok, c = pcall(UnitClassification, unit)
+    if not ok or not F.IsValueNonSecret(c) then return nil end
+    if c == "worldboss" then return "boss" end
+    if c == "elite" then return "elite" end
+    if c == "rare" or c == "rareelite" then return "rare" end
+    return nil
+end
+
+-- Draw `kind`'s art round a portrait of `size` on `side` of its frame. The
+-- art is drawn for a portrait on the frame's RIGHT (Blizzard's target frame),
+-- curling outward; a LEFT portrait gets it mirrored so it still curls out.
+function Portrait.PlaceElite(tex, anchorTo, kind, size, side)
+    local art = kind and ELITE_ART[kind]
+    local info = art and C_Texture and C_Texture.GetAtlasInfo
+        and C_Texture.GetAtlasInfo(art.atlas)
+    if not info or not size or size <= 0 then
+        tex:Hide()
+        return
+    end
+    local s = size / 58
+    tex:SetAtlas(art.atlas, false)
+    tex:SetSize(info.width * s, info.height * s)
+    tex:ClearAllPoints()
+    if side == "LEFT" then
+        local ulx, uly, llx, lly, urx, ury, lrx, lry = tex:GetTexCoord()
+        tex:SetTexCoord(urx, ury, lrx, lry, ulx, uly, llx, lly)
+        tex:SetPoint("TOPLEFT", anchorTo, "TOPLEFT", -art.dx * s, art.dy * s)
+    else
+        tex:SetPoint("TOPRIGHT", anchorTo, "TOPRIGHT", art.dx * s, art.dy * s)
+    end
+    tex:Show()
+end
+
+function Portrait.UpdateElite(holder, unit, cfg)
+    local tex = holder and holder.eliteTex
+    if not tex then return end
+    if not cfg or not cfg.enabled or cfg.eliteDragon == false then
+        tex:Hide()
+        return
+    end
+    Portrait.PlaceElite(tex, holder, Portrait.EliteKind(unit),
+        holder:GetWidth(), cfg.side or "LEFT")
 end
 
 -- Size and place the holder. Returns the horizontal inset the frame's own text
@@ -115,6 +194,8 @@ function Portrait.ApplySettings(holder, parent, t)
     end
 
     holder:Show()
+    -- Size or side may have changed under the dragon.
+    Portrait.UpdateElite(holder, holder._sfUnit, cfg)
     return cfg.inside and (size + 2) or 0
 end
 
@@ -151,6 +232,7 @@ function Portrait.Update(holder, unit, t)
         holder:Hide()
         return
     end
+    Portrait.UpdateElite(holder, unit, cfg)
     if not unit or not UnitExists(unit) then
         -- Blank rather than leaving the previous unit's face on screen.
         holder.model:Hide()

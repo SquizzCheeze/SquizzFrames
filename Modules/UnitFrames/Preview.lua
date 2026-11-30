@@ -118,7 +118,7 @@ function Preview.Create(parent)
     iconHost:SetAllPoints(p)
     iconHost:SetFrameLevel(p:GetFrameLevel() + 7)
     p.icons = {}
-    for _, key in ipairs({"combatIcon", "leaderIcon", "raidTargetIcon"}) do
+    for _, key in ipairs({"combatIcon", "leaderIcon", "raidTargetIcon", "classificationIcon"}) do
         local tex = iconHost:CreateTexture(nil, "OVERLAY")
         tex:SetSize(16, 16)
         tex:Hide()
@@ -130,6 +130,8 @@ function Preview.Create(parent)
     -- A skull, so the marker can be placed before anything is marked.
     p.icons.raidTargetIcon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
     p.icons.raidTargetIcon:SetTexCoord(0.75, 1, 0.25, 0.5)
+    -- Gold, the elite look, so it can be placed without an elite targeted.
+    p.icons.classificationIcon:SetAtlas("nameplates-icon-elite-gold", false)
 
     -- Portrait
     -- BELOW the text host (+5), as on the real frame (portrait +3, text +6):
@@ -140,6 +142,12 @@ function Preview.Create(parent)
     local ptex = portrait:CreateTexture(nil, "ARTWORK")
     ptex:SetAllPoints(portrait)
     portrait.texture = ptex
+    -- The elite dragon, mocked in gold (Portrait.PlaceElite draws it).
+    local dragon = CreateFrame("Frame", nil, portrait)
+    dragon:SetAllPoints(portrait)
+    dragon:SetFrameLevel(portrait:GetFrameLevel() + 1)
+    portrait.eliteTex = dragon:CreateTexture(nil, "OVERLAY")
+    portrait.eliteTex:Hide()
     portrait:Hide()
     p.portrait = portrait
 
@@ -428,7 +436,7 @@ function Preview.Refresh(p, t, forUnit)
     DressOverlay(p.healAbsorb, t.healAbsorb, 0.55)
 
     -- State icons
-    for _, key in ipairs({"combatIcon", "leaderIcon", "raidTargetIcon"}) do
+    for _, key in ipairs({"combatIcon", "leaderIcon", "raidTargetIcon", "classificationIcon"}) do
         local icon = p.icons and p.icons[key]
         local cfg = t[key]
         if icon then
@@ -482,6 +490,13 @@ function Preview.Refresh(p, t, forUnit)
         SetPortraitTexture(p.portrait.texture, unit)
         if (pcfg.shape or "square") == "square" then
             p.portrait.texture:SetTexCoord(0.15, 0.85, 0.15, 0.85)
+        end
+        -- Not on the player tab: a player never wears it.
+        local PM = SquizzFrames.UnitFramePortrait
+        if PM and pcfg.eliteDragon ~= false and forUnit ~= "player" then
+            PM.PlaceElite(p.portrait.eliteTex, p.portrait, "elite", size, side)
+        else
+            p.portrait.eliteTex:Hide()
         end
         p.portrait:Show()
     else

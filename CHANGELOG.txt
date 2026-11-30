@@ -2,6 +2,23 @@ SquizzFrames - Changelog
 ========================
 
 
+V2.10
+-----
+
+New:
+- Unit Frames: Elite / Rare Icon (Icons section, every frame). Gold on an
+  elite or boss, silver on a rare, with anchor, offset, size and tint. On
+  by default for the target and focus frames and the boss frames.
+- Unit Frames: Elite Dragon (Portrait section, on by default). Blizzard's
+  dragon round the portrait: gold for an elite, silver for a rare, winged
+  gold for a boss. It curls outward on whichever side the portrait sits.
+
+Fixed:
+- Party and Raid: with Frame Opacity below 100%, the health bar showed
+  through the power bar and the My Mana Row. While translucent, the health
+  bar now ends above them.
+
+
 V2.9 (2026-11-29)
 -----
 

@@ -38,7 +38,18 @@ SquizzFrames.UnitFrameIcons = Icons
 
 -- Settings key per icon is <element>Icon on the frame's config table, so
 -- "combat" reads t.combatIcon. Kept derivable rather than listed twice.
-Icons.ELEMENTS = {"combat", "leader", "raidTarget"}
+Icons.ELEMENTS = {"combat", "leader", "raidTarget", "classification"}
+
+-- Elite / rare marker: the nameplates' own icons (Blizzard_NamePlates'
+-- classification frame), gold for elite and bosses, silver for rares, on
+-- both clients. Plain rares get silver too, where the nameplate shows a star.
+local CLASSIFICATION_ATLAS = {
+    worldboss = "nameplates-icon-elite-gold",
+    elite     = "nameplates-icon-elite-gold",
+    rareelite = "nameplates-icon-elite-silver",
+    rare      = "nameplates-icon-elite-silver",
+}
+Icons.CLASSIFICATION_ATLAS = CLASSIFICATION_ATLAS
 
 local function SettingsKey(element)
     return element .. "Icon"
@@ -255,6 +266,29 @@ function Icons.Update(holder, unit, t)
             else
                 mark:SetAlpha(0)
             end
+        end
+    end
+
+    local elite = holder.textures and holder.textures.classification
+    local eliteCfg = t and t.classificationIcon
+    if elite then
+        local atlas
+        if eliteCfg and eliteCfg.enabled and UnitExists(unit) then
+            -- Secret where the unit's identity is restricted: then no icon.
+            local ok, c = pcall(UnitClassification, unit)
+            if ok and F.IsValueNonSecret(c) then atlas = CLASSIFICATION_ATLAS[c] end
+            if not atlas and UnitIsBossMob then
+                local okB, boss = pcall(UnitIsBossMob, unit)
+                if okB and F.IsValueNonSecret(boss) and boss then
+                    atlas = CLASSIFICATION_ATLAS.worldboss
+                end
+            end
+        end
+        if atlas then
+            elite:SetAtlas(atlas, false)
+            elite:SetAlpha((eliteCfg.color and eliteCfg.color[4]) or 1)
+        else
+            elite:SetAlpha(0)
         end
     end
 end

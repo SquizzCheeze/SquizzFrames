@@ -299,6 +299,10 @@ local function DefaultFrame(opts)
         -- unlike the two above; on by default for the target frame only.
         raidTargetIcon = {enabled = opts.raidMarker or false, anchor = "TOP", x = 0, y = 0,
                           size = 20, color = {1, 1, 1, 1}},
+        -- Elite / rare marker (gold / silver), every frame; on by default for
+        -- the target and focus frames and the boss stack.
+        classificationIcon = {enabled = opts.classification or false, anchor = "TOPRIGHT",
+                              x = 0, y = 0, size = 18, color = {1, 1, 1, 1}},
 
         -- Absorb overlays on the health bar (Absorbs.lua).
         --
@@ -336,6 +340,9 @@ local function DefaultFrame(opts)
             offsetY = 0,
             zoom = 1,            -- 3d only: camera distance scale
             borderColor = {0, 0, 0, 0},
+            -- Blizzard's dragon round the portrait of an elite (gold), rare
+            -- (silver) or boss (winged gold). Never shows on a player.
+            eliteDragon = true,
         },
 
         -- Auras (Phase 3), built on the 12.1 AuraEngine -- see Auras.lua.
@@ -717,12 +724,12 @@ profile.unitFrames = {
         target       = DefaultFrame{anchorX =  260, anchorY = -180, castBar = true,
                                     buffs = "topleft", debuffs = "bottomleft",
                                     healthFormat = "healthBoth",
-                                    raidMarker = true},
+                                    raidMarker = true, classification = true},
         targettarget = DefaultFrame{anchorX =  430, anchorY = -140,
                                     width = 110, height = 26, powerHeight = 0,
                                     healthFormat = "healthPercent"},
         focus        = DefaultFrame{anchorX = -260, anchorY = -280, castBar = true,
-                                    debuffs = "bottomleft",
+                                    debuffs = "bottomleft", classification = true,
                                     width = 150, height = 34,
                                     healthFormat = "healthPercent"},
         focustarget  = DefaultFrame{enabled = false,
@@ -745,7 +752,7 @@ profile.unitFrames = {
                                anchorX = 380, anchorY = 120,
                                width = 170, height = 34, powerHeight = 4,
                                healthFormat = "healthBoth",
-                               castBar = true}
+                               castBar = true, classification = true}
         t.spacing = 26
         t.growthDirection = "DOWN"   -- DOWN | UP | RIGHT | LEFT
         return t

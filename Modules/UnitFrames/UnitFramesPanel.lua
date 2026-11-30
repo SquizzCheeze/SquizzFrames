@@ -907,6 +907,13 @@ local function SecPortrait(host, y, cfg, t)
         cbInside:SetPoint("TOPLEFT", 15, y)
         y = y - 30
 
+        local cbDragon = W.CreateStyledCheckbox(host,
+            L["Elite Dragon"] or "Elite Dragon",
+            function() return pt.eliteDragon ~= false end,
+            function(v) PortSet(function(c) c.eliteDragon = v end) end)
+        cbDragon:SetPoint("TOPLEFT", 15, y)
+        y = y - 30
+
         local sPSize = W.CreateStyledSlider(host, 200, 0, 120, 1,
             L["Size (0 = match height)"] or "Size (0 = match height)",
             function() return pt.size or 0 end,
@@ -1669,6 +1676,11 @@ local function SecIcons(host, y, cfg, t)
         L["Target Marker"] or "Target Marker",
         L["TargetMarkerNote"]
             or "The raid target marker (skull, cross, star...) on this unit.")
+
+    y = BuildIconGroup(host, y, "classificationIcon",
+        L["Elite / Rare Icon"] or "Elite / Rare Icon",
+        L["ClassificationIconNote"]
+            or "Gold on an elite or boss, silver on a rare.")
 
     if activeUnit ~= "player" then
         local fs = host:CreateFontString(nil, "OVERLAY")
