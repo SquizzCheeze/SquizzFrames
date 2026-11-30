@@ -1,6 +1,6 @@
 ## Interface: 120105, 120107, 16001
 ## Title: SquizzFrames
-## Version: 2.10
+## Version: 2.11
 ## Author: Squizz
 ## X-Curse-Project-ID: 1649203
 ## SavedVariables: SquizzFramesDB
