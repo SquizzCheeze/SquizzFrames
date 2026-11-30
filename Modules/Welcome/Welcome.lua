@@ -33,6 +33,11 @@ SquizzFrames.Welcome = Welcome
 -- ADD A NEW ENTRY AS PART OF RELEASING -- see CLAUDE.md's Releasing section.
 -- A version with no entry still shows the update frame, just without bullets.
 local RELEASE_NOTES = {
+    ["2.10"] = {
+        "Unit frames: an Elite / Rare icon, gold for elites and bosses, silver for rares. On by default for target, focus and boss frames. Icons section.",
+        "Portraits: Blizzard's elite dragon round the portrait, gold for elite, silver for rare, winged for a boss. Portrait section, on by default.",
+        "Party and Raid: with Frame Opacity below 100%, the health bar no longer shows through the power bar and mana row.",
+    },
     ["2.9"] = {
         "Unit frames: a Target Marker icon (skull, cross, star...) on every frame, on by default for your target. Icons section.",
         "Party and Raid: a Frame Opacity slider right on the page, under Layout Options.",
