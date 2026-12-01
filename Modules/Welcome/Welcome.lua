@@ -33,6 +33,10 @@ SquizzFrames.Welcome = Welcome
 -- ADD A NEW ENTRY AS PART OF RELEASING -- see CLAUDE.md's Releasing section.
 -- A version with no entry still shows the update frame, just without bullets.
 local RELEASE_NOTES = {
+    ["2.12"] = {
+        "Portraits: the elite dragon no longer flips from side to side on a portrait at the frame's left.",
+        "WoW Forever: the elite dragon now sits round the portrait where Blizzard's does.",
+    },
     ["2.11"] = {
         "Ready for patch 12.1.7.",
     },
