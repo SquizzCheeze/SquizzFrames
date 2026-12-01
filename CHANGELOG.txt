@@ -2,6 +2,14 @@ SquizzFrames - Changelog
 ========================
 
 
+V2.12
+-----
+
+Fixed:
+- Unit frames: the elite dragon round a portrait on the frame's left no
+  longer flips from side to side as the frame updates.
+
+
 V2.11 (2026-12-01)
 -----
 
