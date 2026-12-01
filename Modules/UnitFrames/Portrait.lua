@@ -93,13 +93,21 @@ end
 -- Elite / rare dragon round the portrait
 -----------------------------------------------------------------------
 
--- Blizzard's own target-frame art (TargetFrame.lua / TargetFrameUtils.lua,
--- identical on retail and Forever): gold for elite, silver for rare, the
--- winged gold for a boss. dx/dy place the art's TOP-RIGHT corner relative to
--- the portrait's, in Blizzard's units: there the portrait is 58px with its
--- top-right at (-26, -19) in the frame, the elite/rare art's at (-11, -8)
--- and the boss art's at (8, -8). Everything scales by our size / 58.
-local ELITE_ART = {
+-- Blizzard's own target-frame art (TargetFrame.lua / TargetFrameUtils.lua):
+-- gold for elite, silver for rare, the winged gold for a boss. dx/dy place
+-- the art's TOP-RIGHT corner relative to the portrait's, in Blizzard's units:
+-- the portrait is 58px with its top-right at (-26, -19) in the frame on BOTH
+-- clients (Forever uses Mainline's TargetFrame.xml). The art's offsets
+-- differ: retail's TargetFrameUtils puts elite/rare at (-11, -8) and the boss
+-- at (8, -8); Forever's (Camelot\TargetFrameUtils.lua) puts elite at (0, 1),
+-- a winged silver rare at (8, -7) and the boss at (11, -4). Using retail's
+-- numbers on Forever left the dragon low and to the left of the portrait.
+-- Everything scales by our size / 58.
+local ELITE_ART = SquizzFrames.IS_FOREVER and {
+    boss  = {atlas = "UI-HUD-UnitFrame-Target-PortraitOn-Boss-Gold-Winged",        dx = 37, dy = 15},
+    elite = {atlas = "UI-HUD-UnitFrame-Target-PortraitOn-Boss-Gold",               dx = 26, dy = 20},
+    rare  = {atlas = "UI-HUD-UnitFrame-Target-PortraitOn-Boss-Rare-Silver-Winged", dx = 34, dy = 12},
+} or {
     boss  = {atlas = "UI-HUD-UnitFrame-Target-PortraitOn-Boss-Gold-Winged", dx = 34, dy = 11},
     elite = {atlas = "UI-HUD-UnitFrame-Target-PortraitOn-Boss-Gold",        dx = 15, dy = 11},
     rare  = {atlas = "ui-hud-unitframe-target-portraiton-boss-rare-silver", dx = 15, dy = 11},

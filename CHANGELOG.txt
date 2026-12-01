@@ -8,6 +8,9 @@ V2.12
 Fixed:
 - Unit frames: the elite dragon round a portrait on the frame's left no
   longer flips from side to side as the frame updates.
+- WoW Forever: the elite dragon sits round the portrait instead of low and
+  to the left of it (Forever places Blizzard's art differently), and a rare
+  wears Forever's winged silver.
 
 
 V2.11 (2026-12-01)
