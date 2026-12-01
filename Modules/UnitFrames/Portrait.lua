@@ -145,17 +145,20 @@ function Portrait.PlaceElite(tex, anchorTo, kind, size, side)
     tex:SetAtlas(art.atlas, false)
     tex:SetSize(info.width * s, info.height * s)
     tex:ClearAllPoints()
-    -- Tex coords are set ABSOLUTELY from the atlas, both ways round. Swapping
-    -- whatever the texture currently holds flipped it again on every update
-    -- (re-setting the same atlas does not reset them), so a left portrait's
-    -- dragon swapped sides continuously.
-    local l, r = info.leftTexCoord, info.rightTexCoord
-    local t, b = info.topTexCoord, info.bottomTexCoord
+    -- Mirror by swapping the CURRENT corners, but only when they face the
+    -- wrong way (upper-left x past upper-right x = already mirrored). Swapping
+    -- unconditionally flipped it again on every update, since re-setting the
+    -- same atlas does not reset the coords, so a left portrait's dragon
+    -- swapped sides continuously. Do NOT set the atlas's own coords from
+    -- GetAtlasInfo instead: they are file-space and drew a wrong crop.
+    local ulx, uly, llx, lly, urx, ury, lrx, lry = tex:GetTexCoord()
+    local mirrored = ulx > urx
+    if (side == "LEFT") ~= mirrored then
+        tex:SetTexCoord(urx, ury, lrx, lry, ulx, uly, llx, lly)
+    end
     if side == "LEFT" then
-        tex:SetTexCoord(r, l, t, b)
         tex:SetPoint("TOPLEFT", anchorTo, "TOPLEFT", -art.dx * s, art.dy * s)
     else
-        tex:SetTexCoord(l, r, t, b)
         tex:SetPoint("TOPRIGHT", anchorTo, "TOPRIGHT", art.dx * s, art.dy * s)
     end
     tex:Show()
