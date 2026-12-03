@@ -1,6 +1,6 @@
 # SquizzFrames
 
-Party, raid, pet and unit frames for World of Warcraft Retail, built for patch 12.1.5.
+Party, raid, pet and unit frames for World of Warcraft Retail, built for patch 12.1.7.
 
 Built around healing, where the frames are the game. Aura indicators run on Blizzard's own aura
 system (AuraContainer), so they keep working in combat, when aura data is hidden from addons.
@@ -84,7 +84,7 @@ manually: download this repository and drop the `SquizzFrames` folder into
 World of Warcraft\_retail_\Interface\AddOns\
 ```
 
-Requires WoW Retail 12.1.5 (interface 120105). All libraries are bundled — there
+Requires WoW Retail 12.1.7 (interface 120107). All libraries are bundled — there
 is nothing else to install.
 
 ## Commands
