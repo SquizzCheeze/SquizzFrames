@@ -2,6 +2,19 @@ SquizzFrames - Changelog
 ========================
 
 
+V2.13
+-----
+
+Fixed:
+- CC Indicator: no longer shows the wrong debuffs for a group member in
+  another zone. The game only sends a summary for players that far away, and
+  it was letting things like Resurrection Sickness through as crowd control.
+  The indicator now stays empty until they are in your zone again.
+- Someone who joins the group from far away no longer keeps a white
+  (priest-coloured) frame with no level: the frame redraws as soon as the
+  game sends their class and level.
+
+
 V2.12 (2026-12-01)
 -----
 

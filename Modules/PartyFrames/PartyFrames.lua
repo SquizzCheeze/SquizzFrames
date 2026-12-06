@@ -2703,9 +2703,44 @@ function PartyFrames:OnEnable()
         -- half is the OnAttributeChanged hook (OnButtonUnitAssigned); this
         -- owes the protected half (sizing, clicks, indicator rebuild) it skips.
         -- Once per session: OnEnable can run again after a disable.
+        --
+        -- DETAILS PENDING (user report 2026-12-06, Forever): a member who
+        -- joins far away can sit on the RIGHT token before the game has sent
+        -- their class and level. The frame then drew the white no-class
+        -- fallback (read as a priest) with no level, and nothing repainted
+        -- when the details arrived: the health bar's colour is only set on
+        -- UNIT_HEALTH, which a far member may not send, and the name retry in
+        -- CheckNameText only runs while the NAME is blank. So each button
+        -- whose unit has no class or no level yet is flagged here, and
+        -- repainted once, fully, on the first pass that finds both. Repaint
+        -- only (no secure calls), so this half runs in combat too.
+        local BuiltIn = SquizzFrames:GetModule("BuiltIn_Update", true)
+        local function DetailsPending(unit)
+            local _, classFile = UnitClass(unit)
+            if F.IsValueNonSecret(classFile) and not classFile then return true end
+            local level = UnitLevel(unit)
+            if F.IsValueNonSecret(level) and (type(level) ~= "number" or level <= 0) then return true end
+            return false
+        end
+        local function RepaintArrivedDetails()
+            for unit, button in pairs(unitButtons) do
+                if UnitExists(unit) then
+                    if DetailsPending(unit) then
+                        button._sfDetailsPending = unit
+                    elseif button._sfDetailsPending then
+                        button._sfDetailsPending = nil
+                        UpdateButtonAll(button)
+                        if BuiltIn and BuiltIn.CheckAll then BuiltIn.CheckAll(button) end
+                    end
+                end
+            end
+        end
+
         if self._sfUnitWatchdog then self._sfUnitWatchdog:Cancel() end
         self._sfUnitWatchdog = C_Timer.NewTicker(1, function()
-            if InCombatLockdown() or not IsInGroup() then return end
+            if not IsInGroup() then return end
+            RepaintArrivedDetails()
+            if InCombatLockdown() then return end
             if HeaderUnitsChanged() then ReapplyRosterLayout() end
         end)
         -- Retry frame for the three staggered calls below, which all bail

@@ -420,6 +420,42 @@ local function SeedGateState(wrapper)
     ApplyGateVisibility(wrapper)
 end
 
+-- ---------------------------------------------------------------------
+-- Out-of-sight hide (user report 2026-12-06, Forever)
+-- ---------------------------------------------------------------------
+-- A party member in another zone is not streamed to you; the game has only
+-- the summary it sends for far members, and the CROWD_CONTROL filter misfires
+-- on it: Resurrection Sickness sat in the CC indicator while she was away and
+-- left it the moment she came into range. The answer is the same as Healer
+-- HoTs' castBy == "me": stop drawing rather than draw something false. Hidden
+-- on UnitIsVisible reading a clean false (another zone, instance or phase --
+-- NOT distance, see ComputeIdentityGateState's notes).
+--
+-- No event fires when a far member walks into your zone, so a 1s pass
+-- re-asks for every wrapper that installed this. One unit-API call per
+-- button per second, started by the first such wrapper.
+local OUT_OF_SIGHT_INDICATORS = { "ccIndicator" }
+local function UnitOutOfSight(w)
+    return ReadFlag(UnitIsVisible, WrapperUnit(w)) == false
+end
+local outOfSightTicker
+local function EnsureOutOfSightTicker()
+    if outOfSightTicker then return end
+    outOfSightTicker = C_Timer.NewTicker(1, function()
+        if not IsInGroup() then return end
+        local PartyFrames = SquizzFrames.modules and SquizzFrames.modules["PartyFrames"]
+        if not (PartyFrames and PartyFrames.IterateButtons) then return end
+        PartyFrames:IterateButtons(function(btn)
+            local inds = btn and btn.indicators
+            if not inds then return end
+            for _, name in ipairs(OUT_OF_SIGHT_INDICATORS) do
+                local ind = inds[name]
+                if ind and ind.SetGateHidden then ApplyGateVisibility(ind) end
+            end
+        end)
+    end)
+end
+
 local function BuildCandidateFilters(t, unit)
     local baseList = GetPlayerClassHealerSpells()
     local effective = F.GetEffectiveSpellList(t.useBuiltInHots, baseList, nil, t.hiddenBuiltInHots)
@@ -1733,6 +1769,14 @@ function AEI.CreateCCIndicator(button, t)
 
     local IndicatorsModule = SquizzFrames.Indicators
     local isPreview = IndicatorsModule and IndicatorsModule.IsPreviewButton(button)
+
+    -- Hidden while the unit is out of sight: see UnitOutOfSight. Never on
+    -- the preview, whose unit is fake.
+    if not isPreview then
+        InstallGateVisibility(wrapper, UnitOutOfSight)
+        ApplyGateVisibility(wrapper)
+        EnsureOutOfSightTicker()
+    end
 
     -- Spec built here, not inside the container branch below -- it is what
     -- creates/refreshes AE.styles[<key>] (fonts included), which the
